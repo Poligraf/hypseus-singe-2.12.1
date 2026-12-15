@@ -31,6 +31,9 @@
 
 #include "singe.h"
 #include "singe/singe_interface.h"
+#ifdef PANDORA_DX
+#include "../io/input.h"
+#endif
 
 // Win32 doesn't use strcasecmp, it uses stricmp (lame)
 #ifdef WIN32
@@ -850,6 +853,9 @@ void singe::process_keydown(SDL_Keycode key, int keydefs[][2])
     if (m_running) g_pSingeOut->sep_keyboard_set_state(key, true);
     if (i_keyboard_mode == KEYBD_NORMAL) // Using normal keyboard mappings
     { // traverse the keydef array for mapped keys.
+#ifdef PANDORA_DX
+        if (pandory_start_key(key, true)) return; // cabinet Start / Select keys (io/pandory_start.h); full keyboard mode is left alone
+#endif
         for (Uint8 move = 0; move < SWITCH_COUNT; move++) {
             if ((key == keydefs[move][0]) || (key == keydefs[move][1])) {
                 if (move != SWITCH_PAUSE) input_enable(move, NOMOUSE);
@@ -922,6 +928,9 @@ void singe::process_keyup(SDL_Keycode key, int keydefs[][2])
     if (m_running) g_pSingeOut->sep_keyboard_set_state(key, false);
     if (i_keyboard_mode == KEYBD_NORMAL) // Using normal keyboard mappings
     { // traverse the keydef array for mapped keys.
+#ifdef PANDORA_DX
+        if (pandory_start_key(key, false)) return;
+#endif
 
         // Handle pause and quit keypresses first.
         if (key == keydefs[SWITCH_PAUSE][0] || key == keydefs[SWITCH_PAUSE][1]) {

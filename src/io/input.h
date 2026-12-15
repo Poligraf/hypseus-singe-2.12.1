@@ -89,6 +89,9 @@ void SDL_check_input();
 void process_event(SDL_Event *event);
 void process_keydown(SDL_Keycode key);
 void process_keyup(SDL_Keycode key);
+#ifdef PANDORA_DX
+bool pandory_start_key(SDL_Keycode key, bool down); // cabinet Start / Select keys (io/pandory_start.h); true = handled
+#endif
 void process_joystick_motion(SDL_Event *event);
 void process_controller_motion(SDL_Event *event);
 void process_joystick_hat_motion(SDL_Event *event);
