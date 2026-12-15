@@ -13,6 +13,7 @@
 #cmakedefine CPU_DEBUG
 #cmakedefine BUILD_SINGE
 #cmakedefine ABSTRACT_SINGE
+#cmakedefine PANDORA_DX
 
 /* Makefile.vars CFLAGS now auto-detected by CMake
    TODO: cleanup and replace in code

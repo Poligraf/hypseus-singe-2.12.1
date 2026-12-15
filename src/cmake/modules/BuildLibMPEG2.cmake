@@ -19,13 +19,29 @@ check_c_compiler_flag(
 
 set( LIBMPEG2_CFLAGS "-std=gnu89" )
 
+if( CMAKE_CROSSCOMPILING )
+    # configure derives CC from --host; make it explicit so the toolchain
+    # file's compiler (and sysroot) is always the one used.
+    list( APPEND CONFIGURE_ARGS "CC=${CMAKE_C_COMPILER}" )
+    if( CMAKE_SYSROOT )
+        list( APPEND CONFIGURE_ARGS "CPPFLAGS=--sysroot=${CMAKE_SYSROOT}"
+                                    "LDFLAGS=--sysroot=${CMAKE_SYSROOT}" )
+    endif()
+    if( LIBMPEG2_EXTRA_CFLAGS )
+        string( APPEND LIBMPEG2_CFLAGS " ${LIBMPEG2_EXTRA_CFLAGS}" )
+    elseif( CMAKE_C_FLAGS )
+        # no toolchain file: reuse the caller's -mcpu/-mfpu/-mfloat-abi
+        string( APPEND LIBMPEG2_CFLAGS " ${CMAKE_C_FLAGS}" )
+    endif()
+endif()
+
 if( HAVE_DEPRECATED_NON_PROTOTYPE )
     string( APPEND LIBMPEG2_CFLAGS " -Wno-deprecated-non-prototype" )
 endif()
 
 externalproject_add( libmpeg2
 	PREFIX ${CMAKE_CURRENT_BINARY_DIR}/3rdparty
-	URL ../../../src/3rdparty/libmpeg2/libmpeg2-master.tgz
+	URL ${CMAKE_SOURCE_DIR}/3rdparty/libmpeg2/libmpeg2-master.tgz
 	URL_HASH SHA256=5aad06f396553c5b6afb5393ff26187bb1120928d6ed4f88d2482dd41d04cf75
 
 	CONFIGURE_COMMAND
@@ -40,7 +56,7 @@ externalproject_add( libmpeg2
 		--disable-sdl
 
 	BUILD_IN_SOURCE 1
-	BUILD_COMMAND make V=0 CFLAGS=${LIBMPEG2_CFLAGS}
+	BUILD_COMMAND make V=0 "CFLAGS=${LIBMPEG2_CFLAGS}"
 	INSTALL_DIR ${CMAKE_CURRENT_BINARY_DIR}/3rdparty
 	INSTALL_COMMAND make LIBTOOLFLAGS=--silent install
 	${DOWNLOAD_ARGS}

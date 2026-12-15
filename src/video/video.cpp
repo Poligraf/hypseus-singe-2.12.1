@@ -34,6 +34,7 @@
 #include "../io/mpo_mem.h"
 #include "icon.h"
 #include "video.h"
+#include "../sdl_compat.h"
 #include <SDL_syswm.h> // rdg2010
 #include <SDL_image.h> // screenshot
 #include <plog/Log.h>

@@ -12,6 +12,13 @@ option(BUILD_SINGE      "Singe"                 ON)
 option(BUILDBOT         "Buildbot"              OFF)
 option(ASAN             "Address Sanitizer"     OFF)
 
+# Pandora's Box DX (Cortex-A7 / Mali-400): A-F buttons + "1" start defaults
+option(PANDORA_DX       "Pandora DX build"      OFF)
+
+# 64-bit time_t on 32-bit targets needs glibc >= 2.34 at *runtime*.
+# Turn OFF when the device libc is older than the one you build against.
+option(TIME_BITS_64     "64-bit time_t on 32-bit" ON)
+
 # Abstract out -espath ES extension: Use .hypseus NOT .daphne
 option(ABSTRACT_SINGE   "Redefine Singe LUA Rewrites"     ON)
 
@@ -21,11 +28,16 @@ endif()
 
 if (UNIX)
   if (CMAKE_SIZEOF_VOID_P EQUAL 4)
-      message(STATUS "Compiling with 64-bit file/time support")
-      add_compile_definitions(
-          _FILE_OFFSET_BITS=64
-          _TIME_BITS=64
-      )
+      if (TIME_BITS_64)
+          message(STATUS "Compiling with 64-bit file/time support")
+          add_compile_definitions(
+              _FILE_OFFSET_BITS=64
+              _TIME_BITS=64
+          )
+      else()
+          message(STATUS "Compiling with 64-bit file support (32-bit time_t)")
+          add_compile_definitions(_FILE_OFFSET_BITS=64)
+      endif()
   endif()
 endif()
 
