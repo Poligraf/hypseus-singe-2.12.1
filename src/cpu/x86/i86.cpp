@@ -458,7 +458,7 @@ const char *i86_info(void *context, int regnum)
 	case CPU_INFO_NAME: 		return "I8086";
 	case CPU_INFO_FAMILY:		return "Intel 80x86";
 	case CPU_INFO_VERSION:		return "1.4";
-	case CPU_INFO_FILE: 		return __FILE__;
+	case CPU_INFO_FILE: 		return "i86.cpp"; // not __FILE__: no build-machine path in the binary
 	case CPU_INFO_CREDITS:		return "Real mode i286 emulator v1.4 by Fabrice Frances\n(initial work I.based on David Hedley's pcemu)";
 	case CPU_INFO_REG_LAYOUT:	return (const char *) i86_reg_layout;
 	case CPU_INFO_WIN_LAYOUT:	return (const char *) i86_win_layout;
