@@ -25,6 +25,7 @@
 */
 
 #include <time.h>
+#include <strings.h> // strcasecmp (older glibc headers do not pull it in)
 #include <cmath>
 #include "config.h"
 
