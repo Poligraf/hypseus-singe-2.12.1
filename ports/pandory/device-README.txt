@@ -22,7 +22,7 @@ CONTROLS (player 1 only: no Hypseus game has two players)
   1            Start. It puts the coin in by itself (a game that needs no credit: set HYPSEUS_AUTOCOIN=0 in its launcher).
   I (Select)   leaves the game
   Start 1 + Start 2 together (within a tenth of a second) = the same as Select: leaves the game (a cabinet with no Select key).
-  Coin and Start are the same key (1).
+  A is also a coin (button 1 and coin together), as in the earlier package: tap A, then 1, also works.
   The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = quit, F1 service, F2 test, F3 reset, F12 screenshot).
   Mouse buttons keep working in Singe games that use a gun/mouse.
 

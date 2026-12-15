@@ -139,7 +139,7 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_a, 0},              // action button 1 (cabinet A)
     {SDLK_b, 0},              // action button 2 (cabinet B)
     {SDLK_c, 0},              // action button 3 (cabinet C)
-    {SDLK_1, 0},              // coin = the Start key: one press gives the coin, then Start (io/pandory_start.h)
+    {SDLK_a, 0},              // coin = cabinet A, which is also button 1 (as the published package). Start (1) also puts a coin in first (io/pandory_start.h)
     {0, 0},                   // coin chute right: unused
     {SDLK_d, 0},              // skill easy   (cabinet D)
     {SDLK_e, 0},              // skill medium (cabinet E)
