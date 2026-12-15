@@ -14,8 +14,8 @@ NOTES
   * Dragon's Lair and Space Ace need a credit before they start. Start gives it, so just press 1.
   * In Dragon's Lair 1, button 1 (A) also moves around the game's own menu: that is the game's menu, not this port.
   * "1 + 2 together" means both pressed within about a tenth of a second. Pressed apart, each is a normal Start.
-  * Singe games that ask for the whole keyboard (typing games) get every key: 1, 2 and I then do not pause or exit.
-    Leave those with Esc on a keyboard.
+  * TYPING GAMES (typing-md2 and similar) NEED A USB KEYBOARD: they read typed letters and Enter, which the cabinet
+    does not have. They get every key, so 1, 2 and I do not pause or exit there; F1 pauses, Esc leaves.
   * If a game takes two credits from one Start press, add   export HYPSEUS_AUTOCOIN=0   to its launcher
     in roms_pandory/scripts: 1 is then only Start, and you put the credit in with A.
   * The keys are defined in hypinput.ini (same folder). Edit it to change them.

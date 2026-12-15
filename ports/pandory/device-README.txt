@@ -24,7 +24,8 @@ CONTROLS (player 1 only: no Hypseus game has two players)
   2              Start 2, with coin 2 first, as in the earlier package. You do not need it for one player.
   I (Select)     tap = pause / resume, hold 3 seconds = leave the game
   1 + 2 together (within a tenth of a second) = the same as Select, for a cabinet with no Select key.
-  Typing games that read the whole keyboard get every key, so 1, 2 and I do their own thing there: leave with Esc.
+  Typing games (typing-md2) need a USB keyboard: they read typed letters and Enter. They get every key, so 1, 2 and I do
+  their own thing there; F1 pauses, Esc leaves.
   In Dragon's Lair 1 button 1 (A) also works the game's own menus: that is the game, not this port.
   If a game gives a credit twice, put   export HYPSEUS_AUTOCOIN=0   in its launcher: then 1 is only Start and A is the coin.
   All keys are in hypinput.ini. The PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot.
