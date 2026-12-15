@@ -788,7 +788,9 @@ void vid_free_yuv_overlay()
 // returns true if successful, false if failure
 bool deinit_display()
 {
-    SDL_SetWindowGrab(g_window, SDL_FALSE);
+    // an early exit (bad game name, missing file) comes here before any window exists:
+    // the device's SDL asserts on a NULL window
+    if (g_window) SDL_SetWindowGrab(g_window, SDL_FALSE);
 
     if (g_scoreboard_texture)
         SDL_DestroyTexture(g_scoreboard_texture);
@@ -833,9 +835,10 @@ bool deinit_display()
 
     if (g_rtr_texture) SDL_DestroyTexture(g_rtr_texture);
 
-    SDL_DestroyTexture(g_overlay_texture);
-    SDL_DestroyRenderer(g_renderer);
-    SDL_DestroyWindow(g_window);
+    // each of these is missing after an early exit; the device's SDL asserts on NULL
+    if (g_overlay_texture) SDL_DestroyTexture(g_overlay_texture);
+    if (g_renderer) SDL_DestroyRenderer(g_renderer);
+    if (g_window) SDL_DestroyWindow(g_window);
 
     g_rtr_texture = NULL;
     g_overlay_texture = NULL;
