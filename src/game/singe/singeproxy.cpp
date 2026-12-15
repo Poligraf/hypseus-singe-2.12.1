@@ -31,6 +31,11 @@
 #include "../../io/homedir.h"
 #include "../../io/mpo_fileio.h"
 #include "sdl2_gfx/SDL2_rotozoom.h"
+#include "../../sdl_compat.h"
+
+#if (SDL_MIXER_MAJOR_VERSION == 2 && SDL_MIXER_MINOR_VERSION == 0 && SDL_MIXER_PATCHLEVEL < 2)
+#define MIX_INIT_MID MIX_INIT_FLUIDSYNTH  // SDL2_mixer 2.0.1 name for the same 0x20 flag
+#endif
 
 #include <plog/Log.h>
 #include <string>
@@ -610,10 +615,18 @@ static bool sep_init_mixer()
 
         for (const auto& type : m_mixerFlags) {
             if (!(setup & type.first)) {
+#ifdef PANDORA_DX
+                // Not every device SDL_mixer has MP3/MIDI: warn and carry on; a game
+                // only fails later if it actually loads a file in a missing format.
+                LOGW << sep_fmt("SDL_Mixer %s support is not available.", type.second.c_str());
+#else
                 sep_die("SDL_Mixer %s support is not available.", type.second.c_str());
+#endif
             }
         }
+#ifndef PANDORA_DX
         return false;
+#endif
     }
 
     Mix_VolumeMusic(sound::is_enabled() ? 16 : 0);

@@ -35,6 +35,7 @@
 #include "../hypseus.h"
 #include "../timer/timer.h"
 #include "../game/game.h"
+#include "../sdl_compat.h"
 #include "../game/thayers.h"
 #include "../game/singe.h" // by RDG2010
 #include "../ldp-out/ldp.h"
@@ -129,6 +130,16 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_RIGHT, 0},          // right
     {SDLK_1, 0},              // 1 player start
     {SDLK_2, 0},              // 2 player start
+#ifdef PANDORA_DX
+    {SDLK_a, 0},              // action button 1 (cabinet A)
+    {SDLK_b, 0},              // action button 2 (cabinet B)
+    {SDLK_c, 0},              // action button 3 (cabinet C)
+    {SDLK_5, 0},              // coin chute left
+    {SDLK_6, 0},              // coin chute right
+    {SDLK_d, 0},              // skill easy   (cabinet D)
+    {SDLK_e, 0},              // skill medium (cabinet E)
+    {SDLK_f, 0},              // skill hard   (cabinet F)
+#else
     {SDLK_SPACE, SDLK_LCTRL}, // action button 1
     {SDLK_LALT, 0},           // action button 2
     {SDLK_LSHIFT, 0},         // action button 3
@@ -137,6 +148,7 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_KP_DIVIDE, 0},      // skill easy
     {SDLK_KP_MULTIPLY, 0},    // skill medium
     {SDLK_KP_MINUS, 0},       // skill hard
+#endif
     {SDLK_9, 0},              // service coin
     {SDLK_F2, 0},             // test mode
     {SDLK_F3, 0},             // reset cpu
