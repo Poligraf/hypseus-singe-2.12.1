@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Pandory DX cabinet keys that are not game buttons: Start 1 / Start 2 and Select. Pure: the clock (ms) is passed in.
-//  * Start 2 gives its own credit (coin 2, as in the published package); Start 1 is only Start unless SetAutoCoin(true) (then coin 1 first): a press plays out "coin, then Start" (the game never needs a coin key or a Select).
+//  * Start gives its OWN credit (Start 1: coin 1, Start 2: coin 2): a press plays out "coin, then Start" (the game never needs a coin key or a Select).
 //    The press is held back kHold ms first, so the first key of a chord does nothing in the game; a quick tap still reaches
 //    the game (Start is held at least kPulse ms).
 //  * Start 1 + Start 2 pressed together = Select (for a cabinet that has no Select key). A real Select key does the same.
@@ -52,7 +52,7 @@ public:
         if (m_s[k].active) { m_s[k].released = true; m_s[k].relAt = now; if (!m_s[k].cd) {} }
         return r;
     }
-    void SetAutoCoin(bool on) { m_coin[0] = on; } // Start 1 puts coin 1 in first (default off: A is the coin). Start 2 always puts coin 2 in.
+    void SetAutoCoin(bool on) { m_coin[0] = on; } // Start 1 puts coin 1 in first (default on). Start 2 always puts coin 2 in.
     Acts SelectDown(uint32_t now) { Acts r; if (!m_sel) SelDown(now); return r; }
     Acts SelectUp() { Acts r; SelUp(r); return r; }
     Acts Poll(uint32_t now) {
@@ -88,7 +88,7 @@ private:
         s.active = false;
     }
     Seq m_s[2];
-    bool m_coin[2] = {false, true}, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
+    bool m_coin[2] = {true, true}, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
     uint32_t m_selAt = 0;
 };
 
