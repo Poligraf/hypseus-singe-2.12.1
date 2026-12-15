@@ -30,7 +30,7 @@ S=/tmp/pdx-stage-hypseus; rm -rf "$S"; G="$S/hypseus/pandory/hypseus"; mkdir -p 
 cp "$B/hypseus" "$G/hypseus"; "$T-strip" "$G/hypseus"
 for L in libSDL2_mixer-2.0.so.0 libSDL2_ttf-2.0.so.0 libzip.so.5 libpng16.so.16 libvorbis.so.0 libvorbisfile.so.3 libogg.so.0; do cp "$DEPS/lib/$L" "$G/libs/"; done
 cp -r "$ROOT/fonts" "$ROOT/pics" "$ROOT/sound" "$G/"; mkdir -p "$G/midi"; cp "$ROOT/midi/soundfont.sf2" "$ROOT/midi/COPYING.txt" "$ROOT/midi/SOUNDFONTS.txt" "$G/midi/"
-cp "$HERE/hypinput.ini" "$G/"; cp "$HERE/device-README.txt" "$G/README.txt"; cp "$ROOT/LICENSE" "$G/LICENSE.txt"
+cp "$HERE/hypinput.ini" "$HERE/BUTTONS.txt" "$G/"; cp "$HERE/device-README.txt" "$G/README.txt"; cp "$ROOT/LICENSE" "$G/LICENSE.txt"
 cp "$HERE/hypseus.sh" "$G/hypseus.sh.template"; cp "$HERE/hypseus_scan.sh" "$S/hypseus/roms_pandory/scripts/hypseus_scan.sh"
 echo "Put your Singe games in singe/<name>/ and your classic laserdisc games in vldp/<name>/ (see README.txt)." > "$G/singe/PUT_GAMES_HERE.txt"
 cp "$G/singe/PUT_GAMES_HERE.txt" "$G/vldp/PUT_GAMES_HERE.txt"; : > "$G/roms/.romfiles"

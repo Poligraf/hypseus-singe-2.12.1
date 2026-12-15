@@ -1,0 +1,25 @@
+HYPSEUS ON THE PANDORY DX: BUTTONS (player 1 only)
+
+  Arrows            move / aim
+  A                 button 1, and also a coin
+  B                 button 2
+  C                 button 3
+  D  E  F           buttons 4-6 (skill 1-3 in classic games; Singe games use them as they like)
+  1                 START. It puts a credit in by itself, so ONE PRESS starts the game.
+  2                 Start 2 (puts coin 2 in first). Not needed: there are no two-player games.
+  I  (Select)       TAP = pause / resume.  HOLD 3 SECONDS = leave the game.
+  1 + 2 together    the same as Select, for a cabinet with no Select button.
+
+NOTES
+  * Dragon's Lair and Space Ace need a credit before they start. Start gives it, so just press 1.
+  * In Dragon's Lair 1, button 1 (A) also moves around the game's own menu: that is the game's menu, not this port.
+  * "1 + 2 together" means both pressed within about a tenth of a second. Pressed apart, each is a normal Start.
+  * Singe games that ask for the whole keyboard (typing games) get every key: 1, 2 and I then do not pause or exit.
+    Leave those with Esc on a keyboard.
+  * If a game takes two credits from one Start press, add   export HYPSEUS_AUTOCOIN=0   to its launcher
+    in roms_pandory/scripts: 1 is then only Start, and you put the credit in with A.
+  * The keys are defined in hypinput.ini (same folder). Edit it to change them.
+  * hypseus-launch.log lists every key press and what the game was given, in lines starting "pandory:".
+    Send that file back if a button does nothing.
+
+NOT TESTED ON THE DEVICE YET: Start giving its credit and starting Dragon's Lair 1, and the pause / hold-to-exit.
