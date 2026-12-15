@@ -18,13 +18,10 @@ HOW TO START A GAME FROM THE MENU (the menu cannot pass arguments)
 
 CONTROLS (player 1 only: no Hypseus game has two players)
   Arrows       move
-  A  B  C      button 1, 2, 3
-  D  E  F      skill easy, medium, hard (Singe: the game's own buttons)
-  1            Start
-  I (Select)   coin (put a credit in)
-  Start 1 + Start 2 together: the same as Select (for a cabinet with no Select). Press both within a tenth of a second.
-  Select held + Start 1 : leave the game       Select held + Start 2 : pause
-  Start 1 + Start 2 held for 3 seconds : leave the game (when there is no Select)
+  A B C D E F  the game's six buttons (button 1, 2, 3, then skill easy, medium, hard; Singe games use them as they like)
+  1            Start. It puts the coin in by itself: one press and the game starts.
+  I (Select)   tap = pause / resume, hold 3 seconds = leave the game
+  Start 1 + Start 2 together (within a tenth of a second) = the same as Select, for a cabinet with no Select key.
   The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot).
   Mouse buttons keep working in Singe games that use a gun/mouse.
 
