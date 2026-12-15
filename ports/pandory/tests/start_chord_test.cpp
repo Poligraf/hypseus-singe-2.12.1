@@ -27,20 +27,26 @@ int main() {
             CHECK(l.n[dn] == 1 && l.n[cd] == 1);
             CHECK(!l.got(ACT_QUIT));
         }
-    for (int gap = 0; gap < 100; gap += 4) { // the chord, keys `gap` ms apart: no coin, no Start, and the game is left, once
+    for (int gap = 0; gap < 100; gap += 4) { // the chord, keys `gap` ms apart: no coin, no Start; a tap = pause, nothing else
         StartKeys c; Log l; c.Down(0, 0); run(c, l, 0, gap); l.add(c.Down(1, gap), gap);
         run(c, l, gap, 1000);
         CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(!l.got(ACT_START1_DOWN)); CHECK(!l.got(ACT_START2_DOWN));
-        CHECK(l.n[ACT_QUIT] == 1);
         l.add(c.Up(1, 1000), 1000); l.add(c.Up(0, 1010), 1010); run(c, l, 1010, 1400);
-        CHECK(l.n[ACT_QUIT] == 1); CHECK(!l.got(ACT_START1_UP));
+        CHECK(l.n[ACT_PAUSE] == 1); CHECK(!l.got(ACT_QUIT)); CHECK(!l.got(ACT_START1_UP));
+        Log m; m.add(c.Down(0, 3000), 3000); run(c, m, 3000, 3800); CHECK(m.got(ACT_COIN_DOWN) && m.got(ACT_START1_DOWN)); // works again
     }
-    { // keys further apart than the hold-back: no chord, both play out, no quit
+    { // keys further apart than the hold-back: no chord, both play out, no pause, no quit
         StartKeys c; Log l; c.Down(0, 0); run(c, l, 0, 150); c.Down(1, 200); run(c, l, 200, 900);
-        CHECK(l.got(ACT_START1_DOWN)); CHECK(l.got(ACT_START2_DOWN)); CHECK(!l.got(ACT_QUIT));
+        CHECK(l.got(ACT_START1_DOWN)); CHECK(l.got(ACT_START2_DOWN)); CHECK(!l.got(ACT_PAUSE)); CHECK(!l.got(ACT_QUIT));
     }
-    { // a real Select key: leaves the game at the press, once
-        StartKeys c; Log l; l.add(c.SelectDown(0), 0); run(c, l, 0, 200); l.add(c.SelectUp(), 200); CHECK(l.n[ACT_QUIT] == 1);
+    { // the chord held 3 s leaves the game, once, and no pause after
+        StartKeys c; Log l; c.Down(0, 0); l.add(c.Down(1, 10), 10); run(c, l, 10, 2900); CHECK(!l.got(ACT_QUIT));
+        run(c, l, 2900, 6000); CHECK(l.n[ACT_QUIT] == 1);
+        l.add(c.Up(0, 6000), 6000); l.add(c.Up(1, 6004), 6004); CHECK(!l.got(ACT_PAUSE));
+    }
+    { // a real Select key: tap = pause; hold = quit
+        StartKeys c; Log l; l.add(c.SelectDown(0), 0); l.add(c.SelectUp(), 200); CHECK(l.n[ACT_PAUSE] == 1 && !l.got(ACT_QUIT));
+        StartKeys d; Log m; d.SelectDown(0); run(d, m, 0, 3500); m.add(d.SelectUp(), 3500); CHECK(m.n[ACT_QUIT] == 1 && !m.got(ACT_PAUSE));
     }
     { // automatic coin off: Start alone, no coin
         StartKeys c; c.SetAutoCoin(false); Log l; c.Down(0, 0); run(c, l, 0, 100); l.add(c.Up(0, 100), 100); run(c, l, 100, 1200);
@@ -48,7 +54,7 @@ int main() {
     }
     { // a key held through the chord stays dead until let go; key repeat does nothing
         StartKeys c; Log l; c.Down(0, 0); l.add(c.Down(1, 5), 5); l.add(c.Up(1, 100), 100); l.add(c.Down(1, 120), 120); l.add(c.Down(1, 125), 125);
-        run(c, l, 120, 700); CHECK(l.n[ACT_QUIT] == 1); CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(!l.got(ACT_START1_DOWN)); CHECK(!l.got(ACT_START2_DOWN));
+        run(c, l, 120, 700); CHECK(l.n[ACT_PAUSE] == 1); CHECK(!l.got(ACT_QUIT)); CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(!l.got(ACT_START1_DOWN)); CHECK(!l.got(ACT_START2_DOWN));
     }
     if (fails) { printf("%d failure(s)\n", fails); return 1; }
     printf("start keys ok\n"); return 0;

@@ -20,10 +20,10 @@ CONTROLS (player 1 only: no Hypseus game has two players)
   Arrows       move
   A B C D E F  the game's six buttons (button 1, 2, 3, then skill easy, medium, hard; Singe games use them as they like)
   1            Start. It puts the coin in by itself (a game that needs no credit: set HYPSEUS_AUTOCOIN=0 in its launcher).
-  I (Select)   leaves the game
-  Start 1 + Start 2 together (within a tenth of a second) = the same as Select: leaves the game (a cabinet with no Select key).
+  I (Select)   tap = pause / resume, hold 3 seconds = leave the game
+  Start 1 + Start 2 together (within a tenth of a second) = the same as Select (a cabinet with no Select key).
   A is also a coin (button 1 and coin together), as in the earlier package: tap A, then 1, also works.
-  The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = quit, F1 service, F2 test, F3 reset, F12 screenshot).
+  The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot).
   Mouse buttons keep working in Singe games that use a gun/mouse.
 
 SCREEN: 640x480 (the device's screen). Hypseus scales the video with the GPU. 1280x720 uses the same code and was not checked on a screen.
