@@ -160,7 +160,7 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_F3, 0},             // reset cpu
     {SDLK_F12, 0},            // take screenshot
     {SDLK_ESCAPE, 0},         // quit (PC keyboard; on the cabinet: hold Select, or Start 1 + Start 2, for 3 s)
-    {SDLK_i, SDLK_p},         // cabinet Select (I) or PC P: leaves the game; Start 1 + Start 2 together does the same
+    {SDLK_i, SDLK_p},         // cabinet Select (I) or PC P: tap = pause, held 3 s = leave the game; Start 1 + Start 2 together does the same
     {SDLK_BACKQUOTE, 0},      // toggle console (TODO)
 #else
     {SDLK_9, 0},              // service coin
@@ -1311,7 +1311,7 @@ void process_event(SDL_Event *event)
 
 #ifdef PANDORA_DX
 // Cabinet keys that are not game buttons (io/pandory_start.h): Start gives its own coin; Select, or Start 1 + Start 2
-// together, leaves the game at once.
+// together: a tap = pause, held 3 s = leave the game.
 static pandory::StartKeys g_start_chord;
 
 // on unless HYPSEUS_KEYLOG=0: log the cabinet keys that arrive and what the game is given (first 80 lines), for the device log
@@ -1324,7 +1324,7 @@ static void pandory_log(const char *what, const char *name, Uint32 ms)
 
 static void pandory_apply(const pandory::Acts &a)
 {
-    static const char *names[] = {"coin down", "coin up", "start1 down", "start1 up", "start2 down", "start2 up", "(unused)", "quit", "coin2 down", "coin2 up"};
+    static const char *names[] = {"coin down", "coin up", "start1 down", "start1 up", "start2 down", "start2 up", "pause", "quit", "coin2 down", "coin2 up"};
     for (int i = 0; i < a.n; ++i) {
         pandory_log("game gets", names[a.a[i]], SDL_GetTicks());
         switch (a.a[i]) {
@@ -1336,7 +1336,7 @@ static void pandory_apply(const pandory::Acts &a)
         case pandory::ACT_START1_UP:   input_disable(SWITCH_START1, NOMOUSE); break;
         case pandory::ACT_START2_DOWN: input_enable(SWITCH_START2, NOMOUSE); break;
         case pandory::ACT_START2_UP:   input_disable(SWITCH_START2, NOMOUSE); break;
-        case pandory::ACT_PAUSE_UNUSED: break;
+        case pandory::ACT_PAUSE:       input_enable(SWITCH_PAUSE, NOMOUSE); input_disable(SWITCH_PAUSE, NOMOUSE); break;
         case pandory::ACT_QUIT:        set_quitflag(); break;
         }
     }
