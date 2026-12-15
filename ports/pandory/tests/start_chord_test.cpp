@@ -14,7 +14,7 @@ static void run(StartKeys &c, Log &l, int from, int to) { for (int t = from; t <
 int main() {
     for (int k = 0; k < 2; ++k) // every press length 1..60 frames: a coin, then Start, never together, Start up after
         for (int len = 1; len <= 60; ++len) {
-            StartKeys c; c.SetAutoCoin(true); Log l; const StartAct dn = k ? ACT_START2_DOWN : ACT_START1_DOWN, up = k ? ACT_START2_UP : ACT_START1_UP, cd = k ? ACT_COIN2_DOWN : ACT_COIN_DOWN, cu = k ? ACT_COIN2_UP : ACT_COIN_UP;
+            StartKeys c; Log l; const StartAct dn = k ? ACT_START2_DOWN : ACT_START1_DOWN, up = k ? ACT_START2_UP : ACT_START1_UP, cd = k ? ACT_COIN2_DOWN : ACT_COIN_DOWN, cu = k ? ACT_COIN2_UP : ACT_COIN_UP;
             c.Down(k, 0); int t = 0; const int rel = len * 16;
             for (; t < rel; t += 4) l.add(c.Poll(t), t);
             l.add(c.Up(k, rel), rel); run(c, l, rel, rel + 1200);
@@ -33,7 +33,7 @@ int main() {
         CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(!l.got(ACT_START1_DOWN)); CHECK(!l.got(ACT_START2_DOWN));
         l.add(c.Up(1, 1000), 1000); l.add(c.Up(0, 1010), 1010); run(c, l, 1010, 1400);
         CHECK(l.n[ACT_PAUSE] == 1); CHECK(!l.got(ACT_QUIT)); CHECK(!l.got(ACT_START1_UP));
-        Log m; m.add(c.Down(0, 3000), 3000); run(c, m, 3000, 3800); CHECK(m.got(ACT_START1_DOWN) && !m.got(ACT_COIN_DOWN)); // works again: plain Start 1
+        Log m; m.add(c.Down(0, 3000), 3000); run(c, m, 3000, 3800); CHECK(m.got(ACT_START1_DOWN) && m.got(ACT_COIN_DOWN)); // works again
     }
     { // keys further apart than the hold-back: no chord, both play out, no pause, no quit
         StartKeys c; Log l; c.Down(0, 0); run(c, l, 0, 150); c.Down(1, 200); run(c, l, 200, 900);
@@ -48,15 +48,15 @@ int main() {
         StartKeys c; Log l; l.add(c.SelectDown(0), 0); l.add(c.SelectUp(), 200); CHECK(l.n[ACT_PAUSE] == 1 && !l.got(ACT_QUIT));
         StartKeys d; Log m; d.SelectDown(0); run(d, m, 0, 3500); m.add(d.SelectUp(), 3500); CHECK(m.n[ACT_QUIT] == 1 && !m.got(ACT_PAUSE));
     }
-    { // default: Start 1 is only Start (A is the coin), right after the hold-back; Start 2 puts coin 2 in first
+    { // default: Start 1 puts coin 1 in first and Start 2 puts coin 2 in first (the credit comes with the press)
         StartKeys c; Log l; c.Down(0, 0); run(c, l, 0, 100); l.add(c.Up(0, 100), 100); run(c, l, 100, 1200);
-        CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(l.got(ACT_START1_DOWN) && l.got(ACT_START1_UP)); CHECK(l.t[ACT_START1_DOWN] >= 100 && l.t[ACT_START1_DOWN] <= 120);
+        CHECK(l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN2_DOWN)); CHECK(l.got(ACT_START1_DOWN) && l.got(ACT_START1_UP)); CHECK(l.t[ACT_COIN_UP] <= l.t[ACT_START1_DOWN]);
         StartKeys d; Log m; d.Down(1, 0); run(d, m, 0, 100); m.add(d.Up(1, 100), 100); run(d, m, 100, 1200);
         CHECK(m.got(ACT_COIN2_DOWN) && m.got(ACT_START2_DOWN) && !m.got(ACT_COIN_DOWN)); CHECK(m.t[ACT_COIN2_UP] <= m.t[ACT_START2_DOWN]);
     }
-    { // automatic coin off: Start alone, no coin
+    { // automatic coin off for Start 1: Start alone, right after the hold-back, no coin
         StartKeys c; c.SetAutoCoin(false); Log l; c.Down(0, 0); run(c, l, 0, 100); l.add(c.Up(0, 100), 100); run(c, l, 100, 1200);
-        CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN_UP)); CHECK(l.got(ACT_START1_DOWN) && l.got(ACT_START1_UP));
+        CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN_UP)); CHECK(l.got(ACT_START1_DOWN) && l.got(ACT_START1_UP)); CHECK(l.t[ACT_START1_DOWN] <= 120);
     }
     { // a key held through the chord stays dead until let go; key repeat does nothing
         StartKeys c; Log l; c.Down(0, 0); l.add(c.Down(1, 5), 5); l.add(c.Up(1, 100), 100); l.add(c.Down(1, 120), 120); l.add(c.Down(1, 125), 125);

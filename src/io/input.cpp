@@ -1345,8 +1345,8 @@ static void pandory_apply(const pandory::Acts &a)
     }
 }
 
-// HYPSEUS_AUTOCOIN=1 in the launcher: Start 1 puts coin 1 in first (one press starts the game); default: A is the coin
-static void pandory_init_once() { static bool done = false; if (!done) { done = true; const char *e = getenv("HYPSEUS_AUTOCOIN"); if (e && e[0] == '1') g_start_chord.SetAutoCoin(true); } }
+// HYPSEUS_AUTOCOIN=0 in the launcher: Start 1 does not put coin 1 in first (default: it does, one press starts the game)
+static void pandory_init_once() { static bool done = false; if (!done) { done = true; const char *e = getenv("HYPSEUS_AUTOCOIN"); if (e && e[0] == '0') g_start_chord.SetAutoCoin(false); } }
 
 static void pandory_poll() { pandory_init_once(); pandory_apply(g_start_chord.Poll(SDL_GetTicks())); }
 
