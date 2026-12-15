@@ -3,15 +3,15 @@
 //  * Start gives its OWN credit: a press plays out "coin, then Start" (the game never needs a coin key or a Select).
 //    The press is held back kHold ms first, so the first key of a chord does nothing in the game; a quick tap still reaches
 //    the game (Start is held at least kPulse ms).
-//  * Start 1 + Start 2 pressed together = Select (for a cabinet that has no Select key). A real Select key does the same.
-//  * Select: a tap = pause, held kQuitHold ms = quit. So the six game buttons and Start are all the game's.
+//  * Start 1 + Start 2 pressed together = Select (for a cabinet that has no Select key). A real Select key does the same: quit.
+//  * Select (or the chord) leaves the game at once. So the six game buttons and Start are all the game's.
 // Unit test: ports/pandory/tests/start_chord_test.cpp
 #pragma once
 #include <stdint.h>
 
 namespace pandory {
 
-enum StartAct { ACT_COIN_DOWN, ACT_COIN_UP, ACT_START1_DOWN, ACT_START1_UP, ACT_START2_DOWN, ACT_START2_UP, ACT_PAUSE, ACT_QUIT };
+enum StartAct { ACT_COIN_DOWN, ACT_COIN_UP, ACT_START1_DOWN, ACT_START1_UP, ACT_START2_DOWN, ACT_START2_UP, ACT_PAUSE_UNUSED, ACT_QUIT };
 
 struct Acts {
     StartAct a[8];
@@ -21,7 +21,7 @@ struct Acts {
 
 class StartKeys {
 public:
-    static const uint32_t kHold = 100, kCoin = 160, kGap = 120, kPulse = 260, kQuitHold = 3000;
+    static const uint32_t kHold = 100, kCoin = 160, kGap = 120, kPulse = 260;
     static const uint32_t kStartAt = kHold + kCoin + kGap;
 
     Acts Down(int k, uint32_t now) {
@@ -53,7 +53,7 @@ public:
         return r;
     }
     void SetAutoCoin(bool on) { m_autoCoin = on; } // off: Start is only Start (games that need no credit)
-    Acts SelectDown(uint32_t now) { Acts r; if (!m_sel) SelDown(now); return r; }
+    Acts SelectDown(uint32_t now) { Acts r; if (!m_sel) { SelDown(now); r.add(ACT_QUIT); m_quitNow = false; } return r; }
     Acts SelectUp() { Acts r; SelUp(r); return r; }
     Acts Poll(uint32_t now) {
         Acts r;
@@ -68,7 +68,7 @@ public:
                 s.su = true; r.add(UpAct(k)); s.active = false;
             }
         }
-        if (m_sel && !m_quitSent && now - m_selAt >= kQuitHold) { m_quitSent = true; r.add(ACT_QUIT); }
+        if (m_quitNow) { m_quitNow = false; r.add(ACT_QUIT); } // the chord
         return r;
     }
 
@@ -76,8 +76,8 @@ private:
     struct Seq { bool active = false, released = false, cd = false, cu = false, sd = false, su = false; uint32_t at = 0, relAt = 0; };
     static StartAct Dn(int k) { return k ? ACT_START2_DOWN : ACT_START1_DOWN; }
     static StartAct UpAct(int k) { return k ? ACT_START2_UP : ACT_START1_UP; }
-    void SelDown(uint32_t now) { m_sel = true; m_selAt = now; m_quitSent = false; }
-    void SelUp(Acts &r) { if (m_sel && !m_quitSent) r.add(ACT_PAUSE); m_sel = false; }
+    void SelDown(uint32_t now) { m_sel = true; m_selAt = now; m_quitNow = true; }
+    void SelUp(Acts &) { m_sel = false; }
     void Finish(int k, Acts &r) { // end a sequence that is still running, in order
         Seq &s = m_s[k];
         if (!s.active) return;
@@ -86,7 +86,7 @@ private:
         s.active = false;
     }
     Seq m_s[2];
-    bool m_autoCoin = true, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
+    bool m_autoCoin = true, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitNow = false;
     uint32_t m_selAt = 0;
 };
 

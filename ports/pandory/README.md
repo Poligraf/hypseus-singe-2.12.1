@@ -20,10 +20,11 @@ and the PC's libogg/libvorbis headers. `libmpeg2` is built from the bundled tarb
 `hypseus_scan.sh` writes a copy per game folder it finds (marked, so a later scan only removes its own). It runs from the menu once.
 
 ## Controls: player 1 only
-`io/input.cpp` (`PANDORA_DX`) and `ports/pandory/hypinput.ini`: arrows, A-F = the six game buttons, `1` = Start (plays out coin then Start, so no
-coin key and no Select is needed), `I` = Select. Select, or Start 1 + Start 2 together, taps = pause and held 3 s = quit.
-All of it is `io/pandory_start.h`, a pure state machine with a 100 ms hold-back; unit test `ports/pandory/tests/start_chord_test.cpp`
-(`g++ -std=c++11 -Isrc/io ... && ./a.out` prints `start keys ok`; three mutants must fail).
+`io/input.cpp` (`PANDORA_DX`) and `ports/pandory/hypinput.ini`: arrows, A-F = the six game buttons, `1` = coin AND Start (one press plays out
+coin, then Start), `I` = Select (the KEY_PAUSE slot). Select, or Start 1 + Start 2 together, leaves the game at once.
+`io/pandory_start.h` is a pure state machine (100 ms hold-back, coin 160 ms, gap 120 ms, Start at least 260 ms); unit test
+`ports/pandory/tests/start_chord_test.cpp` (`g++ -std=c++11 -Isrc/io ... && ./a.out` prints `start keys ok`; mutants must fail).
+`HYPSEUS_AUTOCOIN=0` in a launcher: Start is only Start. `HYPSEUS_KEYLOG=0` turns the `pandory:` key log off.
 
 ## Resolutions
 640x480 is the device's own screen. Hypseus scales the video with the GPU; no change was made. 1280x720: not checked on a picture.
