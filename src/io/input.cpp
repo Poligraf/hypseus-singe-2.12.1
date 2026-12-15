@@ -139,8 +139,8 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_a, 0},              // action button 1 (cabinet A)
     {SDLK_b, 0},              // action button 2 (cabinet B)
     {SDLK_c, 0},              // action button 3 (cabinet C)
-    {SDLK_a, 0},              // coin = cabinet A, which is also button 1 (as the published package). Start (1) also puts a coin in first (io/pandory_start.h)
-    {SDLK_2, 0},              // coin 2 = cabinet Start 2 (as the published package); Start 2 puts coin 2 in first
+    {SDLK_a, 0},              // coin = cabinet A, which is also button 1 (as the published package)
+    {SDLK_2, 0},              // coin 2 = cabinet Start 2 (as the published package)
     {SDLK_d, 0},              // skill easy   (cabinet D)
     {SDLK_e, 0},              // skill medium (cabinet E)
     {SDLK_f, 0},              // skill hard   (cabinet F)
@@ -1336,21 +1336,24 @@ static void pandory_apply(const pandory::Acts &a)
         case pandory::ACT_START1_UP:   input_disable(SWITCH_START1, NOMOUSE); break;
         case pandory::ACT_START2_DOWN: input_enable(SWITCH_START2, NOMOUSE); break;
         case pandory::ACT_START2_UP:   input_disable(SWITCH_START2, NOMOUSE); break;
-        case pandory::ACT_PAUSE:       input_enable(SWITCH_PAUSE, NOMOUSE); input_disable(SWITCH_PAUSE, NOMOUSE); break;
+        case pandory::ACT_PAUSE:
+            if (thisGame == GAME_SINGE) { g_game->toggle_game_pause(); input_disable(SWITCH_PAUSE, NOMOUSE); } // as singe::process_keyup does
+            else { input_enable(SWITCH_PAUSE, NOMOUSE); input_disable(SWITCH_PAUSE, NOMOUSE); }
+            break;
         case pandory::ACT_QUIT:        set_quitflag(); break;
         }
     }
 }
 
-// HYPSEUS_AUTOCOIN=0 in the launcher: Start does not put a coin in first
-static void pandory_init_once() { static bool done = false; if (!done) { done = true; const char *e = getenv("HYPSEUS_AUTOCOIN"); if (e && e[0] == '0') g_start_chord.SetAutoCoin(false); } }
+// HYPSEUS_AUTOCOIN=1 in the launcher: Start 1 puts coin 1 in first (one press starts the game); default: A is the coin
+static void pandory_init_once() { static bool done = false; if (!done) { done = true; const char *e = getenv("HYPSEUS_AUTOCOIN"); if (e && e[0] == '1') g_start_chord.SetAutoCoin(true); } }
 
 static void pandory_poll() { pandory_init_once(); pandory_apply(g_start_chord.Poll(SDL_GetTicks())); }
 
 static bool is_key(SDL_Keycode key, int sw) { return key != 0 && (key == g_key_defs[sw][0] || key == g_key_defs[sw][1]); }
 
 // returns true when the key is Start or Select and is dealt with here (mapped at key-down, kept until key-up)
-static bool pandory_start_key(SDL_Keycode key, bool down)
+bool pandory_start_key(SDL_Keycode key, bool down) // also called by singe::process_keydown/keyup
 {
     const Uint32 now = SDL_GetTicks();
     pandory_log(down ? "key down" : "key up", SDL_GetKeyName(key), now);

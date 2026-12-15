@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Pandory DX cabinet keys that are not game buttons: Start 1 / Start 2 and Select. Pure: the clock (ms) is passed in.
-//  * Start gives its OWN credit (Start 1: coin 1, Start 2: coin 2): a press plays out "coin, then Start" (the game never needs a coin key or a Select).
+//  * Start 2 gives its own credit (coin 2, as in the published package); Start 1 is only Start unless SetAutoCoin(true) (then coin 1 first): a press plays out "coin, then Start" (the game never needs a coin key or a Select).
 //    The press is held back kHold ms first, so the first key of a chord does nothing in the game; a quick tap still reaches
 //    the game (Start is held at least kPulse ms).
 //  * Start 1 + Start 2 pressed together = Select (for a cabinet that has no Select key). A real Select key does the same.
@@ -52,7 +52,7 @@ public:
         if (m_s[k].active) { m_s[k].released = true; m_s[k].relAt = now; if (!m_s[k].cd) {} }
         return r;
     }
-    void SetAutoCoin(bool on) { m_autoCoin = on; } // off: Start is only Start (games that need no credit)
+    void SetAutoCoin(bool on) { m_coin[0] = on; } // Start 1 puts coin 1 in first (default off: A is the coin). Start 2 always puts coin 2 in.
     Acts SelectDown(uint32_t now) { Acts r; if (!m_sel) SelDown(now); return r; }
     Acts SelectUp() { Acts r; SelUp(r); return r; }
     Acts Poll(uint32_t now) {
@@ -61,10 +61,12 @@ public:
             Seq &s = m_s[k];
             if (!s.active) continue;
             const uint32_t age = now - s.at;
-            if (!s.cd && age >= kHold) { s.cd = true; if (m_autoCoin) r.add(k ? ACT_COIN2_DOWN : ACT_COIN_DOWN); }
-            if (s.cd && !s.cu && age >= kHold + kCoin) { s.cu = true; if (m_autoCoin) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP); }
-            if (s.cu && !s.sd && age >= kStartAt) { s.sd = true; r.add(Dn(k)); }
-            if (s.sd && !s.su && s.released && (int32_t)(now - (s.relAt > s.at + kStartAt + kPulse ? s.relAt : s.at + kStartAt + kPulse)) >= 0) {
+            const bool coin = m_coin[k];
+            const uint32_t startAt = coin ? kStartAt : kHold; // no coin: Start right after the hold-back
+            if (!s.cd && age >= kHold) { s.cd = true; if (coin) r.add(k ? ACT_COIN2_DOWN : ACT_COIN_DOWN); }
+            if (s.cd && !s.cu && age >= kHold + (coin ? kCoin : 0)) { s.cu = true; if (coin) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP); }
+            if (s.cu && !s.sd && age >= startAt) { s.sd = true; r.add(Dn(k)); }
+            if (s.sd && !s.su && s.released && (int32_t)(now - (s.relAt > s.at + startAt + kPulse ? s.relAt : s.at + startAt + kPulse)) >= 0) {
                 s.su = true; r.add(UpAct(k)); s.active = false;
             }
         }
@@ -81,12 +83,12 @@ private:
     void Finish(int k, Acts &r) { // end a sequence that is still running, in order
         Seq &s = m_s[k];
         if (!s.active) return;
-        if (s.cd && !s.cu && m_autoCoin) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP);
+        if (s.cd && !s.cu && m_coin[k]) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP);
         if (s.sd && !s.su) r.add(UpAct(k));
         s.active = false;
     }
     Seq m_s[2];
-    bool m_autoCoin = true, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
+    bool m_coin[2] = {false, true}, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
     uint32_t m_selAt = 0;
 };
 

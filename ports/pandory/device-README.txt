@@ -17,13 +17,18 @@ HOW TO START A GAME FROM THE MENU (the menu cannot pass arguments)
   A launcher you wrote yourself is never overwritten by the scan.
 
 CONTROLS (player 1 only: no Hypseus game has two players)
-  Arrows       move
-  A B C D E F  the game's six buttons (button 1, 2, 3, then skill easy, medium, hard; Singe games use them as they like)
-  1            Start. It puts the coin in by itself (a game that needs no credit: set HYPSEUS_AUTOCOIN=0 in its launcher).
-  I (Select)   tap = pause / resume, hold 3 seconds = leave the game
-  Start 1 + Start 2 together (within a tenth of a second) = the same as Select (a cabinet with no Select key).
-  A is also a coin (button 1 and coin together), as in the earlier package: tap A, then 1, also works.
-  The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot).
+  Arrows         move
+  A              button 1 AND coin. TAP A TO PUT A CREDIT IN: most games (Dragon's Lair, Space Ace...) do not start without one.
+  B  C           button 2, button 3
+  D  E  F        the game's skill / extra buttons (easy, medium, hard; Singe games use them as they like)
+  1              Start. Put a credit in first (tap A), then press 1.
+  2              Start 2 AND coin 2, as in the earlier package: it puts a credit in. You do not need it for one player.
+  I (Select)     tap = pause / resume, hold 3 seconds = leave the game
+  1 + 2 together (within a tenth of a second) = the same as Select, for a cabinet with no Select key.
+  Typing games that read the whole keyboard get every key, so 1, 2 and I do their own thing there: leave with Esc.
+  In Dragon's Lair 1, button 1 (A) also opens the game's own menu while you are in its menus: that is the game, not this port.
+  To get a credit with Start alone (one press), put   export HYPSEUS_AUTOCOIN=1   in the launcher: then 1 puts a coin in first.
+  All keys are listed in hypinput.ini. The PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot.
   Mouse buttons keep working in Singe games that use a gun/mouse.
 
 SCREEN: 640x480 (the device's screen). Hypseus scales the video with the GPU. 1280x720 uses the same code and was not checked on a screen.

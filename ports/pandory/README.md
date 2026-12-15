@@ -19,12 +19,24 @@ and the PC's libogg/libvorbis headers. `libmpeg2` is built from the bundled tarb
 `ports/pandory/hypseus.sh` is ONE launcher: the game is its own file name (`asterix.sh` -> `singe/Asterix`, `aceeuro.sh` -> `vldp/aceeuro`).
 `hypseus_scan.sh` writes a copy per game folder it finds (marked, so a later scan only removes its own). It runs from the menu once.
 
-## Controls: player 1 only
-`io/input.cpp` (`PANDORA_DX`) and `ports/pandory/hypinput.ini`: arrows, A-F = the six game buttons, `A` is also the coin (as in the published `daphne hypseus.zip`); `1` = Start, and it puts a coin in first (one press plays out
-coin, then Start), `I` = Select (the KEY_PAUSE slot). Select, or Start 1 + Start 2 together: a tap = pause, held 3 s = leave the game.
-`io/pandory_start.h` is a pure state machine (100 ms hold-back, coin 160 ms, gap 120 ms, Start at least 260 ms); unit test
-`ports/pandory/tests/start_chord_test.cpp` (`g++ -std=c++11 -Isrc/io ... && ./a.out` prints `start keys ok`; mutants must fail).
-`HYPSEUS_AUTOCOIN=0` in a launcher: Start is only Start. `HYPSEUS_KEYLOG=0` turns the `pandory:` key log off.
+## Controls: player 1 only (same text as the device README)
+| Key | What it does |
+|---|---|
+| arrows | move |
+| `A` | button 1 **and coin** (`KEY_COIN1 = KEY_BUTTON1 = a`, as the published `daphne hypseus.zip`) |
+| `B` `C` | buttons 2, 3 |
+| `D` `E` `F` | skill 1-3 (extra buttons in Singe games) |
+| `1` | Start 1: put a credit in first (tap `A`). `HYPSEUS_AUTOCOIN=1` in the launcher makes `1` put coin 1 in first |
+| `2` | Start 2 and coin 2 (the credit) |
+| `I` (KEY_PAUSE slot, also `P`) | tap = pause / resume, held 3 s = leave the game |
+| `1` + `2` together | the same as `I`, for a cabinet with no Select |
+
+Where it lives: `src/io/pandory_start.h` (pure, unit-tested state machine: 100 ms hold-back so the first key of the chord reaches nothing; a tap still
+gives Start at least 260 ms; coin 160 ms, gap 120 ms when a coin is sent), `pandory_start_key()` in `src/io/input.cpp`, and the hook in
+`singe::process_keydown/keyup` (`src/game/singe.cpp`). **Singe games do not use `process_keydown` in `input.cpp`**: keys go to `singe::process_keydown`,
+so the hook is there; in Singe's "full keyboard" mode (typing games) the hook is skipped. Unit test: `ports/pandory/tests/start_chord_test.cpp`
+(`g++ -std=c++11 -Isrc/io ... && ./a.out` prints `start keys ok`; mutants must fail). The `pandory:` lines in the log show each key and what the game
+was given (`HYPSEUS_KEYLOG=0` turns them off).
 
 ## Resolutions
 640x480 is the device's own screen. Hypseus scales the video with the GPU; no change was made. 1280x720: not checked on a picture.
