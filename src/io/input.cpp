@@ -40,6 +40,10 @@
 #include "../game/singe.h" // by RDG2010
 #include "../ldp-out/ldp.h"
 #include "fileparse.h"
+#ifdef PANDORA_DX
+#include "pandory_start.h"
+static void pandory_poll();
+#endif
 #include "../manymouse/manymouse.h"
 
 #ifdef UNIX
@@ -131,11 +135,12 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_1, 0},              // 1 player start
     {SDLK_2, 0},              // 2 player start
 #ifdef PANDORA_DX
+    // Pandory DX cabinet, player 1 only (no Hypseus game has two players): six buttons, Start, Select
     {SDLK_a, 0},              // action button 1 (cabinet A)
     {SDLK_b, 0},              // action button 2 (cabinet B)
     {SDLK_c, 0},              // action button 3 (cabinet C)
-    {SDLK_5, 0},              // coin chute left
-    {SDLK_6, 0},              // coin chute right
+    {SDLK_i, 0},              // coin = cabinet Select (Start 1 + Start 2 together do the same)
+    {0, 0},                   // coin chute right: unused
     {SDLK_d, 0},              // skill easy   (cabinet D)
     {SDLK_e, 0},              // skill medium (cabinet E)
     {SDLK_f, 0},              // skill hard   (cabinet F)
@@ -149,6 +154,15 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_KP_MULTIPLY, 0},    // skill medium
     {SDLK_KP_MINUS, 0},       // skill hard
 #endif
+#ifdef PANDORA_DX
+    {SDLK_F1, 0},             // service coin
+    {SDLK_F2, 0},             // test mode
+    {SDLK_F3, 0},             // reset cpu
+    {SDLK_F12, 0},            // take screenshot
+    {SDLK_ESCAPE, 0},         // quit (PC keyboard; on the cabinet: Select + Start 1, or hold Start 1 + Start 2)
+    {SDLK_p, 0},              // pause (PC keyboard; on the cabinet: Select + Start 2)
+    {SDLK_BACKQUOTE, 0},      // toggle console (TODO)
+#else
     {SDLK_9, 0},              // service coin
     {SDLK_F2, 0},             // test mode
     {SDLK_F3, 0},             // reset cpu
@@ -156,6 +170,7 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_ESCAPE, SDLK_q},    // Quit DAPHNE
     {SDLK_p, 0},              // pause game
     {SDLK_BACKQUOTE, 0},      // toggle console (TODO)
+#endif
     {SDLK_t, 0}               // Tilt/Slam switch
 };
 
@@ -981,6 +996,10 @@ void SDL_check_input()
         process_event(&event);
     }
 
+#ifdef PANDORA_DX
+    pandory_poll();
+#endif
+
     // added by JFA for -idleexit
     if (get_idleexit() > 0 && elapsed_ms_time(idle_timer) > get_idleexit())
         set_quitflag();
@@ -1290,9 +1309,52 @@ void process_event(SDL_Event *event)
         set_quitflag();
 }
 
+#ifdef PANDORA_DX
+// Start 1 + Start 2 together = Select (coin); Select held + Start 1 = quit, + Start 2 = pause. See io/pandory_start.h.
+static pandory::StartChord g_start_chord;
+static bool g_select_held = false;
+
+static void pandory_apply(const pandory::Acts &a)
+{
+    for (int i = 0; i < a.n; ++i) {
+        switch (a.a[i]) {
+        case pandory::ACT_START1_DOWN: input_enable(SWITCH_START1, NOMOUSE); break;
+        case pandory::ACT_START1_UP:   input_disable(SWITCH_START1, NOMOUSE); break;
+        case pandory::ACT_START2_DOWN: input_enable(SWITCH_START2, NOMOUSE); break;
+        case pandory::ACT_START2_UP:   input_disable(SWITCH_START2, NOMOUSE); break;
+        case pandory::ACT_SELECT_DOWN: input_enable(SWITCH_COIN1, NOMOUSE); break;
+        case pandory::ACT_SELECT_UP:   input_disable(SWITCH_COIN1, NOMOUSE); break;
+        case pandory::ACT_QUIT:        set_quitflag(); break;
+        }
+    }
+}
+
+static void pandory_poll() { pandory_apply(g_start_chord.Poll(SDL_GetTicks())); }
+
+static bool is_key(SDL_Keycode key, int sw) { return key != 0 && (key == g_key_defs[sw][0] || key == g_key_defs[sw][1]); }
+
+// returns true when the key was a Start key and is dealt with here (the remap lives at key-down/up, as the playbook asks)
+static bool pandory_start_key(SDL_Keycode key, bool down)
+{
+    if (is_key(key, SWITCH_COIN1)) { g_select_held = down; return false; } // the normal loop sends the coin
+    const int k = is_key(key, SWITCH_START1) ? 0 : is_key(key, SWITCH_START2) ? 1 : -1;
+    if (k < 0) return false;
+    const Uint32 now = SDL_GetTicks();
+    if (down && g_select_held) { // a real Select key is held: Start 1 quits, Start 2 pauses
+        if (k == 0) set_quitflag(); else input_enable(SWITCH_PAUSE, NOMOUSE);
+        return true;
+    }
+    pandory_apply(down ? g_start_chord.Down(k, now) : g_start_chord.Up(k, now));
+    return true;
+}
+#endif
+
 // if a key is pressed, we go here
 void process_keydown(SDL_Keycode key)
 {
+#ifdef PANDORA_DX
+    if (pandory_start_key(key, true)) return;
+#endif
     // go through each key def (defined in enum in hypseus.h) and check to see if
     // the key entered matches
     // If we have a match, the switch to be used is the value of the index
@@ -1318,6 +1380,9 @@ void process_keydown(SDL_Keycode key)
 // if a key is released, we go here
 void process_keyup(SDL_Keycode key)
 {
+#ifdef PANDORA_DX
+    if (pandory_start_key(key, false)) return;
+#endif
     // go through each key def (defined in enum in hypseus.h) and check to see if
     // the key entered matches
     // If we have a match, the switch to be used is the value of the index
