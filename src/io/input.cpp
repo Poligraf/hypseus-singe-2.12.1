@@ -140,7 +140,7 @@ int g_key_defs[SWITCH_COUNT][2] =
     {SDLK_b, 0},              // action button 2 (cabinet B)
     {SDLK_c, 0},              // action button 3 (cabinet C)
     {SDLK_a, 0},              // coin = cabinet A, which is also button 1 (as the published package). Start (1) also puts a coin in first (io/pandory_start.h)
-    {0, 0},                   // coin chute right: unused
+    {SDLK_2, 0},              // coin 2 = cabinet Start 2 (as the published package); Start 2 puts coin 2 in first
     {SDLK_d, 0},              // skill easy   (cabinet D)
     {SDLK_e, 0},              // skill medium (cabinet E)
     {SDLK_f, 0},              // skill hard   (cabinet F)
@@ -1324,12 +1324,14 @@ static void pandory_log(const char *what, const char *name, Uint32 ms)
 
 static void pandory_apply(const pandory::Acts &a)
 {
-    static const char *names[] = {"coin down", "coin up", "start1 down", "start1 up", "start2 down", "start2 up", "(unused)", "quit"};
+    static const char *names[] = {"coin down", "coin up", "start1 down", "start1 up", "start2 down", "start2 up", "(unused)", "quit", "coin2 down", "coin2 up"};
     for (int i = 0; i < a.n; ++i) {
         pandory_log("game gets", names[a.a[i]], SDL_GetTicks());
         switch (a.a[i]) {
         case pandory::ACT_COIN_DOWN:   input_enable(SWITCH_COIN1, NOMOUSE); break;
         case pandory::ACT_COIN_UP:     input_disable(SWITCH_COIN1, NOMOUSE); break;
+        case pandory::ACT_COIN2_DOWN:  input_enable(SWITCH_COIN2, NOMOUSE); break;
+        case pandory::ACT_COIN2_UP:    input_disable(SWITCH_COIN2, NOMOUSE); break;
         case pandory::ACT_START1_DOWN: input_enable(SWITCH_START1, NOMOUSE); break;
         case pandory::ACT_START1_UP:   input_disable(SWITCH_START1, NOMOUSE); break;
         case pandory::ACT_START2_DOWN: input_enable(SWITCH_START2, NOMOUSE); break;
