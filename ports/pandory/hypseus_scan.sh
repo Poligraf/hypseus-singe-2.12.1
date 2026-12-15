@@ -4,7 +4,7 @@
 # roms_pandory/scripts/<folder name in lower case>.sh (a copy of hypseus.sh, which takes its game from its own file name).
 # It only ever writes files inside roms_pandory/scripts of the same card, and removes only launchers it made itself.
 for DIR in /media/usb0 /media/sdcard /mnt/sdcard /media/mmcblk1p1; do
-    [ -x "$DIR/pandory/hypseus/hypseus" ] && { CARD="$DIR"; break; }
+    [ -f "$DIR/pandory/hypseus/hypseus" ] && { CARD="$DIR"; break; }
 done
 [ -n "$CARD" ] || { echo "hypseus folder not found" >> /tmp/hypseus-early.log; exit 1; }
 H="$CARD/pandory/hypseus"; S="$CARD/roms_pandory/scripts"; LOG="$H/hypseus-scan.log"

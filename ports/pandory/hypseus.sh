@@ -9,13 +9,15 @@
 
 LC_ALL=C; export LC_ALL
 SELF=${0##*/}; GAME=${SELF%.sh}
+# first thing: a trace that survives even if everything after fails (the card may be read-only for /tmp lookups, so both)
+echo "$(date): $0 started (sh=$(readlink /proc/$$/exe 2>/dev/null), uid=$(id -u 2>/dev/null))" >> /tmp/hypseus-early.log 2>/dev/null
 
 # ---------------- locate the game folder ----------------
 HYPSEUS_DIR_OK=0
-if [ -n "$HYPSEUS_DIR" ] && [ -x "$HYPSEUS_DIR/hypseus" ]; then HYPSEUS_DIR_OK=1; fi
+if [ -n "$HYPSEUS_DIR" ] && [ -f "$HYPSEUS_DIR/hypseus" ]; then HYPSEUS_DIR_OK=1; fi
 if [ "$HYPSEUS_DIR_OK" = 0 ]; then
     for DIR in /media/usb0/pandory/hypseus /media/sdcard/pandory/hypseus /mnt/sdcard/pandory/hypseus /media/mmcblk1p1/pandory/hypseus; do
-        if [ -x "$DIR/hypseus" ]; then HYPSEUS_DIR="$DIR"; HYPSEUS_DIR_OK=1; break; fi
+        if [ -f "$DIR/hypseus" ]; then HYPSEUS_DIR="$DIR"; HYPSEUS_DIR_OK=1; break; fi
     done
 fi
 if [ "$HYPSEUS_DIR_OK" = 0 ]; then echo "$(date): hypseus folder not found" >> /tmp/hypseus-early.log; exit 1; fi
@@ -23,7 +25,9 @@ cd "$HYPSEUS_DIR" || exit 1
 HYPSEUS="$HYPSEUS_DIR/hypseus"
 LIBS="$HYPSEUS_DIR/libs"
 LOG="$HYPSEUS_DIR/hypseus-launch.log"
-: > "$LOG"
+# append (like the older launchers) so earlier runs stay readable; start afresh only when it gets big
+[ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 300000 ] && : > "$LOG"
+echo "==== $(date): $SELF started" >> "$LOG"
 
 # ---------------- which game ----------------
 # match the file name against the folder names, ignoring case ("asterix.sh" finds "Asterix")
