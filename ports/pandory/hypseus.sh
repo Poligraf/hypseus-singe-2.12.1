@@ -114,6 +114,9 @@ fi
 
 # -homedir keeps logs/, ram/ and screenshots/ on the card; -keymapfile must be RELATIVE to -homedir.
 # Run in the background and wait, so signals reach our trap. stdin is /dev/null so an SDL assertion prompt can never hang us.
+# HYPSEUS_KEYLOG=1: the game logs the cabinet keys it gets (first 80 lines). HYPSEUS_AUTOCOIN=0: Start does not put a coin in first.
+# export HYPSEUS_KEYLOG=0     # the key log is on by default
+# export HYPSEUS_AUTOCOIN=0
 # HYPSEUS_PANDORY_SCALE (integer | fit | stretch) is read by the game; unset = the game's own choice.
 if [ "$KIND" = singe ]; then
     set -- singe vldp -script "$SINGE_SCRIPT"

@@ -21,7 +21,7 @@ struct Acts {
 
 class StartKeys {
 public:
-    static const uint32_t kHold = 100, kCoin = 70, kGap = 35, kPulse = 80, kQuitHold = 3000;
+    static const uint32_t kHold = 100, kCoin = 160, kGap = 120, kPulse = 260, kQuitHold = 3000;
     static const uint32_t kStartAt = kHold + kCoin + kGap;
 
     Acts Down(int k, uint32_t now) {
@@ -52,6 +52,7 @@ public:
         if (m_s[k].active) { m_s[k].released = true; m_s[k].relAt = now; if (!m_s[k].cd) {} }
         return r;
     }
+    void SetAutoCoin(bool on) { m_autoCoin = on; } // off: Start is only Start (games that need no credit)
     Acts SelectDown(uint32_t now) { Acts r; if (!m_sel) SelDown(now); return r; }
     Acts SelectUp() { Acts r; SelUp(r); return r; }
     Acts Poll(uint32_t now) {
@@ -60,8 +61,8 @@ public:
             Seq &s = m_s[k];
             if (!s.active) continue;
             const uint32_t age = now - s.at;
-            if (!s.cd && age >= kHold) { s.cd = true; r.add(ACT_COIN_DOWN); }
-            if (s.cd && !s.cu && age >= kHold + kCoin) { s.cu = true; r.add(ACT_COIN_UP); }
+            if (!s.cd && age >= kHold) { s.cd = true; if (m_autoCoin) r.add(ACT_COIN_DOWN); }
+            if (s.cd && !s.cu && age >= kHold + kCoin) { s.cu = true; if (m_autoCoin) r.add(ACT_COIN_UP); }
             if (s.cu && !s.sd && age >= kStartAt) { s.sd = true; r.add(Dn(k)); }
             if (s.sd && !s.su && s.released && (int32_t)(now - (s.relAt > s.at + kStartAt + kPulse ? s.relAt : s.at + kStartAt + kPulse)) >= 0) {
                 s.su = true; r.add(UpAct(k)); s.active = false;
@@ -80,12 +81,12 @@ private:
     void Finish(int k, Acts &r) { // end a sequence that is still running, in order
         Seq &s = m_s[k];
         if (!s.active) return;
-        if (s.cd && !s.cu) r.add(ACT_COIN_UP);
+        if (s.cd && !s.cu && m_autoCoin) r.add(ACT_COIN_UP);
         if (s.sd && !s.su) r.add(UpAct(k));
         s.active = false;
     }
     Seq m_s[2];
-    bool m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
+    bool m_autoCoin = true, m_down[2] = {false, false}, m_latched = false, m_sel = false, m_quitSent = false;
     uint32_t m_selAt = 0;
 };
 

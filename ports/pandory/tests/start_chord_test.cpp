@@ -17,12 +17,12 @@ int main() {
             StartKeys c; Log l; const StartAct dn = k ? ACT_START2_DOWN : ACT_START1_DOWN, up = k ? ACT_START2_UP : ACT_START1_UP;
             c.Down(k, 0); int t = 0; const int rel = len * 16;
             for (; t < rel; t += 4) l.add(c.Poll(t), t);
-            l.add(c.Up(k, rel), rel); run(c, l, rel, rel + 600);
+            l.add(c.Up(k, rel), rel); run(c, l, rel, rel + 1200);
             CHECK(l.got(ACT_COIN_DOWN)); CHECK(l.got(dn)); CHECK(l.got(up)); CHECK(l.got(ACT_COIN_UP));
             CHECK(l.t[ACT_COIN_DOWN] >= 100);                       // held back
             CHECK(l.t[ACT_COIN_UP] <= l.t[dn]);                     // the coin is over before Start
             CHECK(l.t[ACT_COIN_DOWN] < l.t[dn]);
-            CHECK(l.t[up] - l.t[dn] >= 76);                         // a tap still gives Start a pulse
+            CHECK(l.t[up] - l.t[dn] >= 250);                        // a tap still gives Start a long pulse
             CHECK(l.n[dn] == 1 && l.n[ACT_COIN_DOWN] == 1);
             CHECK(!l.got(ACT_PAUSE) && !l.got(ACT_QUIT));
         }
@@ -32,7 +32,7 @@ int main() {
         CHECK(!l.got(ACT_COIN_DOWN)); CHECK(!l.got(ACT_START1_DOWN)); CHECK(!l.got(ACT_START2_DOWN));
         l.add(c.Up(1, 1000), 1000); l.add(c.Up(0, 1010), 1010);
         CHECK(l.n[ACT_PAUSE] == 1); CHECK(!l.got(ACT_QUIT)); CHECK(!l.got(ACT_START1_UP));
-        Log m; m.add(c.Down(0, 3000), 3000); run(c, m, 3000, 3600); CHECK(m.got(ACT_COIN_DOWN) && m.got(ACT_START1_DOWN)); // works again
+        Log m; m.add(c.Down(0, 3000), 3000); run(c, m, 3000, 3800); CHECK(m.got(ACT_COIN_DOWN) && m.got(ACT_START1_DOWN)); // works again
     }
     { // keys further apart than the hold-back: no chord, both play out
         StartKeys c; Log l; c.Down(0, 0); run(c, l, 0, 150); c.Down(1, 200); run(c, l, 200, 700);
@@ -42,6 +42,10 @@ int main() {
         StartKeys c; Log l; c.Down(0, 0); c.Down(1, 10); run(c, l, 10, 2900); CHECK(!l.got(ACT_QUIT));
         run(c, l, 2900, 6000); CHECK(l.n[ACT_QUIT] == 1);
         l.add(c.Up(0, 6000), 6000); l.add(c.Up(1, 6004), 6004); CHECK(!l.got(ACT_PAUSE));
+    }
+    { // automatic coin off: Start alone, no coin
+        StartKeys c; c.SetAutoCoin(false); Log l; c.Down(0, 0); run(c, l, 0, 100); l.add(c.Up(0, 100), 100); run(c, l, 100, 1200);
+        CHECK(!l.got(ACT_COIN_DOWN) && !l.got(ACT_COIN_UP)); CHECK(l.got(ACT_START1_DOWN) && l.got(ACT_START1_UP));
     }
     { // a real Select key: tap = pause, hold = quit
         StartKeys c; Log l; c.SelectDown(0); l.add(c.SelectUp(), 200); CHECK(l.n[ACT_PAUSE] == 1 && !l.got(ACT_QUIT));

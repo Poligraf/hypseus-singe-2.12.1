@@ -1314,9 +1314,19 @@ void process_event(SDL_Event *event)
 // together, is a tap = pause, held 3 s = quit.
 static pandory::StartKeys g_start_chord;
 
+// on unless HYPSEUS_KEYLOG=0: log the cabinet keys that arrive and what the game is given (first 80 lines), for the device log
+static void pandory_log(const char *what, const char *name, Uint32 ms)
+{
+    static int n = 0; static int on = -1;
+    if (on < 0) { const char *e = getenv("HYPSEUS_KEYLOG"); on = (e && e[0] == '0') ? 0 : 1; }
+    if (on && n < 80) { ++n; fprintf(stderr, "pandory: %s %s at %u ms\n", what, name, (unsigned)ms); }
+}
+
 static void pandory_apply(const pandory::Acts &a)
 {
+    static const char *names[] = {"coin down", "coin up", "start1 down", "start1 up", "start2 down", "start2 up", "pause", "quit"};
     for (int i = 0; i < a.n; ++i) {
+        pandory_log("game gets", names[a.a[i]], SDL_GetTicks());
         switch (a.a[i]) {
         case pandory::ACT_COIN_DOWN:   input_enable(SWITCH_COIN1, NOMOUSE); break;
         case pandory::ACT_COIN_UP:     input_disable(SWITCH_COIN1, NOMOUSE); break;
@@ -1330,7 +1340,10 @@ static void pandory_apply(const pandory::Acts &a)
     }
 }
 
-static void pandory_poll() { pandory_apply(g_start_chord.Poll(SDL_GetTicks())); }
+// HYPSEUS_AUTOCOIN=0 in the launcher: Start does not put a coin in first
+static void pandory_init_once() { static bool done = false; if (!done) { done = true; const char *e = getenv("HYPSEUS_AUTOCOIN"); if (e && e[0] == '0') g_start_chord.SetAutoCoin(false); } }
+
+static void pandory_poll() { pandory_init_once(); pandory_apply(g_start_chord.Poll(SDL_GetTicks())); }
 
 static bool is_key(SDL_Keycode key, int sw) { return key != 0 && (key == g_key_defs[sw][0] || key == g_key_defs[sw][1]); }
 
@@ -1338,6 +1351,7 @@ static bool is_key(SDL_Keycode key, int sw) { return key != 0 && (key == g_key_d
 static bool pandory_start_key(SDL_Keycode key, bool down)
 {
     const Uint32 now = SDL_GetTicks();
+    pandory_log(down ? "key down" : "key up", SDL_GetKeyName(key), now);
     if (is_key(key, SWITCH_COIN1)) { // the COIN1 slot holds the Select key: it is no coin, Start gives the coin
         pandory_apply(down ? g_start_chord.SelectDown(now) : g_start_chord.SelectUp());
         return true;
