@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Pandory DX cabinet keys that are not game buttons: Start 1 / Start 2 and Select. Pure: the clock (ms) is passed in.
-//  * Start gives its OWN credit: a press plays out "coin, then Start" (the game never needs a coin key or a Select).
+//  * Start gives its OWN credit (Start 1: coin 1, Start 2: coin 2): a press plays out "coin, then Start" (the game never needs a coin key or a Select).
 //    The press is held back kHold ms first, so the first key of a chord does nothing in the game; a quick tap still reaches
 //    the game (Start is held at least kPulse ms).
 //  * Start 1 + Start 2 pressed together = Select (for a cabinet that has no Select key). A real Select key does the same: quit.
@@ -11,12 +11,12 @@
 
 namespace pandory {
 
-enum StartAct { ACT_COIN_DOWN, ACT_COIN_UP, ACT_START1_DOWN, ACT_START1_UP, ACT_START2_DOWN, ACT_START2_UP, ACT_PAUSE_UNUSED, ACT_QUIT };
+enum StartAct { ACT_COIN_DOWN, ACT_COIN_UP, ACT_START1_DOWN, ACT_START1_UP, ACT_START2_DOWN, ACT_START2_UP, ACT_PAUSE_UNUSED, ACT_QUIT, ACT_COIN2_DOWN, ACT_COIN2_UP };
 
 struct Acts {
-    StartAct a[8];
+    StartAct a[12];
     int n = 0;
-    void add(StartAct x) { if (n < 8) a[n++] = x; }
+    void add(StartAct x) { if (n < 12) a[n++] = x; }
 };
 
 class StartKeys {
@@ -61,8 +61,8 @@ public:
             Seq &s = m_s[k];
             if (!s.active) continue;
             const uint32_t age = now - s.at;
-            if (!s.cd && age >= kHold) { s.cd = true; if (m_autoCoin) r.add(ACT_COIN_DOWN); }
-            if (s.cd && !s.cu && age >= kHold + kCoin) { s.cu = true; if (m_autoCoin) r.add(ACT_COIN_UP); }
+            if (!s.cd && age >= kHold) { s.cd = true; if (m_autoCoin) r.add(k ? ACT_COIN2_DOWN : ACT_COIN_DOWN); }
+            if (s.cd && !s.cu && age >= kHold + kCoin) { s.cu = true; if (m_autoCoin) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP); }
             if (s.cu && !s.sd && age >= kStartAt) { s.sd = true; r.add(Dn(k)); }
             if (s.sd && !s.su && s.released && (int32_t)(now - (s.relAt > s.at + kStartAt + kPulse ? s.relAt : s.at + kStartAt + kPulse)) >= 0) {
                 s.su = true; r.add(UpAct(k)); s.active = false;
@@ -81,7 +81,7 @@ private:
     void Finish(int k, Acts &r) { // end a sequence that is still running, in order
         Seq &s = m_s[k];
         if (!s.active) return;
-        if (s.cd && !s.cu && m_autoCoin) r.add(ACT_COIN_UP);
+        if (s.cd && !s.cu && m_autoCoin) r.add(k ? ACT_COIN2_UP : ACT_COIN_UP);
         if (s.sd && !s.su) r.add(UpAct(k));
         s.active = false;
     }
