@@ -19,7 +19,7 @@ HOW TO START A GAME FROM THE MENU (the menu cannot pass arguments)
 CONTROLS (player 1 only: no Hypseus game has two players)
   Arrows       move
   A B C D E F  the game's six buttons (button 1, 2, 3, then skill easy, medium, hard; Singe games use them as they like)
-  1            Start. It puts the coin in by itself: one press and the game starts.
+  1            Start. It puts the coin in by itself (a game that needs no credit: set HYPSEUS_AUTOCOIN=0 in its launcher).
   I (Select)   tap = pause / resume, hold 3 seconds = leave the game
   Start 1 + Start 2 together (within a tenth of a second) = the same as Select, for a cabinet with no Select key.
   The keys are in hypinput.ini (the PC keyboard also has Esc = quit, P = pause, F1 service, F2 test, F3 reset, F12 screenshot).
