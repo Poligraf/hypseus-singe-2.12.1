@@ -20,7 +20,7 @@ and the PC's libogg/libvorbis headers. `libmpeg2` is built from the bundled tarb
 `hypseus_scan.sh` writes a copy per game folder it finds (marked, so a later scan only removes its own). It runs from the menu once.
 
 ## Controls: player 1 only
-`io/input.cpp` (`PANDORA_DX`) and `ports/pandory/hypinput.ini`: arrows, A-F = the six game buttons, `1` = coin AND Start (one press plays out
+`io/input.cpp` (`PANDORA_DX`) and `ports/pandory/hypinput.ini`: arrows, A-F = the six game buttons, `A` is also the coin (as in the published `daphne hypseus.zip`); `1` = Start, and it puts a coin in first (one press plays out
 coin, then Start), `I` = Select (the KEY_PAUSE slot). Select, or Start 1 + Start 2 together, leaves the game at once.
 `io/pandory_start.h` is a pure state machine (100 ms hold-back, coin 160 ms, gap 120 ms, Start at least 260 ms); unit test
 `ports/pandory/tests/start_chord_test.cpp` (`g++ -std=c++11 -Isrc/io ... && ./a.out` prints `start keys ok`; mutants must fail).
