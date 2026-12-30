@@ -35,5 +35,5 @@ SCREEN: 640x480 (the device's screen). Hypseus scales the video with the GPU. 12
 SOUND : the launcher uses the stock sound card ("internal"). The volume is the knob's; hypseus-launch.log has an "audio:" and a "volume:" line.
 
 FILES IT MAKES: hypseus-launch.log (delete to reset), hypseus-scan.log, logs/, ram/ (Singe saves), screenshots/.
-LIBRARIES in libs/ (the device lacks them): SDL2_mixer 2.0.1, SDL2_ttf, libpng16, libzip, libvorbis, libvorbisfile, libogg. All other libraries are the device's.
+LIBRARIES in libs/ (the device lacks them): SDL2_mixer 2.0.1, SDL2_ttf, libpng16, libzip, libvorbis, libvorbisfile, libogg, and SDL2_image, which only the Pandora Box DX 1.1 lacks. All other libraries are the device's.
 LICENCE: GPL-3.0 (LICENSE.txt). Send hypseus-launch.log back if something does not start.
